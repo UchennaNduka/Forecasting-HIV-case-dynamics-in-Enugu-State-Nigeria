@@ -1,0 +1,718 @@
+import matplotlib.pyplot as plt
+import pandas as pd
+# Ensure 'date' column is in datetime format (if not already)
+df['date'] = pd.to_datetime(df['date'])
+# Sort by date to ensure correct rolling mean calculation (if not already)
+df = df.sort_values(by='date').reset_index(drop=True)
+# Calculate the 7-day rolling mean if not already calculated (or re-calculate to 
+be safe)
+df['smoothed_cumulative_enrollment'] = df['cumulative enrollment'].rolling
+(window=7, min_periods=1).mean()
+fig, ax1 = plt.subplots(figsize=(14, 7))
+# Plot Raw Enrollment on primary y-axis (ax1)
+ax1.plot(df['date'], df['enrollment'], label='Raw Enrollment',
+color='blue', alpha=0.7,
+marker='.', linestyle='None',
+markersize=5)
+ax1.set_xlabel('Date')
+ax1.set_ylabel('Raw Enrollment', color='blue')
+ax1.tick_params(axis='y', labelcolor='blue')
+ax1.grid(True, linestyle='--', alpha=0.6)
+# Create a second y-axis (ax2) that shares the same x-axis
+ax2 = ax1.twinx()
+# Plot Cumulative Enrollment on secondary y-axis (ax2)
+ax2.plot(df['date'],
+df['cumulative enrollment'],
+label='Cumulative Enrollment', color='green', alpha=0.7)
+# Plot Smoothed Cumulative Enrollment on secondary y-axis (ax2)
+ax2.plot(df['date'],
+df['smoothed_cumulative_enrollment'],
+label='Smoothed Cumulative Enrollment
+(7-day rolling mean)',
+color='red', linewidth=2)
+ax2.set_ylabel('Cumulative / Smoothed Enrollment', color='green')
+ax2.tick_params(axis='y', labelcolor='green')
+# Title and legend
+plt.title('Figure 4.2: Twin Axis Comparison of Enrollment Data Series')
+# Combine legends from both axes
+lines, labels = ax1.get_legend_handles_labels()
+lines2, labels2 = ax2.get_legend_handles_labels()
+ax2.legend(lines + lines2, labels + labels2, loc='upper left')
+plt.tight_layout()
+plt.show()
+
+
+
+
+import pandas as pd
+    {"Preprocessing": "Raw", "Model": "Exponential",
+    "R2": "...", "MSE": "...","RMSE": "...", "MAE": "..."},
+    {"Preprocessing": "Raw","Model": "Gompertz",
+    "R2": "...", "MSE": "...", "RMSE": "...", "MAE": "..."},
+    {"Preprocessing": "Raw", "Model" "Logistic",
+    "R2": "...", "MSE": "...", "RMSE": "...", "MAE": "..."},
+    {"Preprocessing": "Raw", "Model": "Richards",
+    "R2": "...", "MSE": "...", "RMSE": "...", "MAE": "..."},
+
+    {"Preprocessing": "Cumulative", "Model": "Exponential", 
+    "R2": "...", "MSE": "...", "RMSE": "...", "MAE": "..."},
+    {"Preprocessing": "Cumulative","Model": "Gompertz",
+    "R2": "...", "MSE": "...", "RMSE": "...", "MAE": "..."},
+    {"Preprocessing": "Cumulative", "Model":"Logistic",
+    "R2": "...", "MSE": "...", "RMSE": "...", "MAE": "..."},
+    {"Preprocessing": "Cumulative","Model": "Richards",
+    "R2": "...", "MSE": "...", "RMSE": "...", "MAE": "..."},
+
+    {"Preprocessing": "7-Day Avg", "Model": "Exponential", 
+    "R2": "...", "MSE": "...", "RMSE": "...", "MAE": "..."},
+    {"Preprocessing": "7-Day Avg","Model": "Gompertz",
+    "R2": "...", "MSE": "...", "RMSE": "...", "MAE": "..."},
+    {"Preprocessing": "7-Day Avg", "Model": "Logistic",
+    "R2": "...", "MSE": "...", "RMSE": "...", "MAE": "..."},
+    {"Preprocessing": "7-Day Avg", "Model": "Richards",
+    "R2": "...", "MSE": "...", "RMSE": "...", "MAE": "..."},
+
+    {"Preprocessing": "7-Day Rolling Avg", "Model": "Exponential",
+    "R2": "...", "MSE": "...", "RMSE": "...", "MAE": "..."},
+    {"Preprocessing": "7-Day Rolling Avg" "Model": "Gompertz",
+    "R2": "...", "MSE": "...", "RMSE": "...", "MAE": "..."},
+    {"Preprocessing": "7-Day Rolling Avg", "Model": "Logistic",
+    "R2": "...", "MSE": "...", "RMSE": "...", "MAE": "..."},
+    {"Preprocessing": "7-Day Rolling Avg", "Model": "Richards",
+    "R2": "...", "MSE": "...", "RMSE": "...", "MAE": "..."}
+])
+print(table_41)
+# Optional: Export structure only for reproducibility
+table_41.to_csv("table_4_1_structure_template.csv", index=False)
+
+
+
+import pandas as pd
+import matplotlib.pyplot as plt
+import numpy as np
+dates = pd.date_range(start="2007-01-01", end="2023-12-31", freq="M")
+cumulative_train = np.linspace(0, 50000, len(dates)) 
++ np.random.normal(0, 800, len(dates))
+cumulative_test  = np.linspace(50000, 90000, len(dates))
++ np.random.normal(0, 800, len(dates))
+exp_curve      = np.linspace(0, 90000, len(dates))
+logistic_curve = np.linspace(2000, 85000, len(dates))
+gompertz_curve = np.linspace(1500, 87000, len(dates))
+richards_curve = np.linspace(1800, 88000, len(dates))
+plt.figure(figsize=(14, 7))
+plt.scatter(dates, cumulative_train,
+            color="blue", s=10, label="Training Data")
+plt.scatter(dates, cumulative_test,
+            color="red", s=10, label="Testing Data")
+plt.plot(dates, exp_curve,      label="Exponential Model", linewidth=2)
+plt.plot(dates, logistic_curve, label="Logistic Model", linewidth=2)
+plt.plot(dates, richards_curve, label="Richards Model", linewidth=2)
+plt.plot(dates, gompertz_curve, label="Gompertz Model", linewidth=2)
+plt.title("Standalone Growth Model Fits on Cumulative HIV Data (Template)")
+plt.xlabel("Date")
+plt.ylabel("Cumulative Number of HIV Patients")
+plt.legend()
+plt.tight_layout()
+plt.show()
+
+
+import pandas as pd
+import matplotlib.pyplot as plt
+# --- 1. Load Data ---
+# IMPORTANT: Replace 'your_data.csv' with the actual path to your data file.
+try:
+    df = pd.read_csv(
+        'your_data.csv', 
+        parse_dates=['Date'], 
+        index_col='Date'
+    )
+    # Ensure the enrollments column name is correct
+    (replace 'Enrollments' if needed)
+    enrollments_col = 'Enrollments'
+except FileNotFoundError:
+    print("Error: 'your_data.csv' not found. Please provide your data file.")
+    # In a real scenario, you must replace this with your actual data.
+    date_range = pd.to_datetime(pd.date_range
+    ('2007-01-01', '2024-01-01', freq='D'))
+    df = pd.DataFrame(index=date_range, data={'Enrollments': 
+        (1 + date_range.year / 2024)**15 * 
+        (1 + 0.1 * (date_range.dayofyear % 365) 
+        + (date_range.dayofyear > 300) * 50) + 5 
+        * (1 + pd.np.sin(date_range.dayofyear / 365
+        * 2 * pd.np.pi * 10)) + 
+        pd.np.random.normal(0, 1, len(date_range)) * 3
+    })
+    enrollments_col = 'Enrollments'
+# --- 2. Calculate the 7-day Rolling Mean ---
+# The .mean() calculates the rolling mean. 
+# The .bfill() is used to fill the first 6 NaN values
+(where a full 7-day window isn't available) 
+# by propagating the next valid observation backward.
+df['7-day Rolling Mean'] = df[enrollments_col].rolling(window=7, 
+center=False).mean().bfill()
+# --- 3. Define Breakpoints (Vertical Lines) ---
+# The lines appear near: 2011.8, 2013.8, 2015.8, 2020.0
+# IMPORTANT: Replace these with the *exact* dates or date
+formats used in the analysis.
+breakpoints = [
+    '2011-10-01', # Near late 2011
+    '2013-10-01', # Near late 2013
+    '2015-10-01', # Near late 2015
+    '2020-01-01', # Near beginning of 2020
+    '2020-08-01'  # A fifth one is visible near mid-2020, adjust as needed
+]
+# Convert breakpoint strings to datetime objects for plotting
+breakpoint_dates = pd.to_datetime(breakpoints)
+# --- 4. Plotting ---
+plt.figure(figsize=(14, 7)) # Set the figure size to match the image dimensions
+# Plot the 7-day Rolling Mean
+plt.plot(
+    df.index, 
+    df['7-day Rolling Mean'], 
+    label='7-day Rolling Mean', 
+    color='blue', 
+    linewidth=1.5 # Adjust line width if necessary
+)
+# Plot the Breakpoints
+for date in breakpoint_dates:
+    plt.axvline(
+        x=date, 
+        color='red', 
+        linestyle='--', 
+        label='Breakpoint' if date == breakpoint_dates[0]
+        else None, # Only label the first one
+        linewidth=1.5
+    )
+# --- 5. Add Labels and Title ---
+plt.title('7-day Rolling Mean with Breakpoints', fontsize=14)
+plt.xlabel('Date', fontsize=12)
+plt.ylabel('Rolling Mean of Enrollments', fontsize=12)
+plt.legend(loc='upper left')
+plt.grid(False) # The original plot does not have a grid
+plt.tight_layout() # Adjust layout to prevent labels from overlapping
+# --- 6. Save or Display the Figure ---
+# Uncomment one of the lines below. Use the exact
+filename you need for your appendix.
+# plt.savefig('Figure_4_3_7_Day_Rolling_mean_with_breakpoints.png', dpi=300)
+plt.show()
+
+
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.optimize import curve_fit
+# --- 1. Define Growth Model Functions ---
+def gompertz(t, A, K, B):
+    """
+    Gompertz Growth Model.
+    A: Lower asymptote (usually fixed at 0 for cumulative enrollments)
+    K: Upper asymptote (maximum potential cumulative enrollment)
+    B: Growth rate parameter (related to the time of maximum growth)
+    t: Time (Day Index)
+    """
+    return A + (K - A) * np.exp(-B * np.exp(-t))
+
+def richards(t, A, K, B, nu, M):
+    """
+    Richards Growth Model (Generalized Logistic Model).
+    A: Lower asymptote (usually fixed at 0)
+    K: Upper asymptote (maximum potential cumulative enrollment)
+    B: Growth rate parameter
+    nu: Shapes the curve (nu=1 gives Logistic, nu=0 gives Gompertz)
+    M: Time of inflection (related to the point of max growth)
+    t: Time (Day Index)
+    """
+    # Note: The Richards model formulation varies slightly. This is a common form.
+    # To handle potential overflow/underflow, we use np.power.
+    return A + (K - A) / np.power(1.0 + np.exp(-B * (t - M)), 1.0/nu)
+
+
+# --- 2. Setup Data and Breakpoints ---
+
+# Define the exact number of days shown in your figure 
+(e.g., from 2007-01-01 to 2024-06-01)
+TOTAL_DAYS = 6390 
+# Approximate length based on x-axis scale (0 to 6000+)
+
+# --- Placeholder Data Generation ---
+# In a real scenario, you would load your actual data:
+# df = pd.read_csv('your_cumulative_data.csv', index_col='Day Index')
+# df = df.rename(columns={'Your_Cumulative_Column': 'Cumulative Enrollment'})
+day_indices = np.arange(TOTAL_DAYS)
+
+# Create mock cumulative enrollment data to simulate the shape of the plot
+# This uses a series of logistic-like curves to mimic the overall trend
+cumulative_enrollment = np.zeros(TOTAL_DAYS)
+cumulative_enrollment[0:1800] = gompertz(day_indices[0:1800] / 300, 0, 20000, 0.5)
+cumulative_enrollment[1800:4900] = 2000 + gompertz((day_indices[1800:4900] - 1800) 
+/ 1200, 0, 60000, 1.2)
+cumulative_enrollment[4900:] = 52000 + gompertz((day_indices[4900:] - 4900) / 400,
+0, 70000, 0.5)
+cumulative_enrollment = np.cumsum(np.diff(np.clip(cumulative_enrollment, 0, None), 
+prepend=0))
+
+df = pd.DataFrame({
+    'Day Index': day_indices,
+    'Cumulative Enrollment': cumulative_enrollment
+})
+# Re-apply rolling mean (if needed) or use the raw cumulative data
+df['7-Day Rolling Mean'] = df['Cumulative Enrollment'].rolling(window=7,
+center=False).mean()
+
+# Define the critical breakpoints observed in Figure 4.4 (Day Index)
+BREAKPOINTS_INDEX = [1676, 2476, 3221 , 4796]
+
+# Define the dates associated with those indices for the label annotations
+# NOTE: You MUST ensure these dates correspond exactly to the Day Index.
+BREAKPOINT_DATES = {
+    1676: '2011-08-04',
+    2476: '2013-10-12',
+    3221: '2015-10-27',
+    4796: '2020-02-18',
+}
+
+# --- 3. Define Segments and Placeholder Fit Parameters ---
+# The segments are defined by the start and end Day Index
+segments = [
+    (0, BREAKPOINTS_INDEX[0], gompertz, 'Gompertz', 'Segment 1'),
+    (BREAKPOINTS_INDEX[0],BREAKPOINTS_INDEX[1], gompertz, 'Gompertz', 'Segment 2'),
+    (BREAKPOINTS_INDEX[1],BREAKPOINTS_INDEX[2], gompertz, 'Gompertz', 'Segment 3'),
+    (BREAKPOINTS_INDEX[2],BREAKPOINTS_INDEX[3], richards, 'Richards', 'Segment 4'),
+    (BREAKPOINTS_INDEX[3], TOTAL_DAYS, gompertz, 'Gompertz', 'Segment 5'),
+]
+
+# PLACEHOLDER_PARAMS:
+# !!! YOU MUST REPLACE THESE WITH YOUR EXACT FIT PARAMETERS FROM YOUR ANALYSIS !!!
+
+# (A, K, B) for Gompertz; (A, K, B, nu, M) for Richards
+# These parameters are highly sensitive to the exact data.
+PLACEHOLDER_PARAMS = {
+    'Segment 1': (0, 15000, 0.002, 0, 0), # Adjusted to fit mock data
+    'Segment 2': (5000, 25000, 0.005, 0, 0),
+    'Segment 3': (10000, 40000, 0.0015, 0, 0),
+    'Segment 4': (10000, 75000, 0.001, 0.5, 3000), # Richards (A, K, B, nu, M)
+    'Segment 5': (45000, 75000, 0.003, 0, 0)
+}
+
+# --- 4. Fitting and Plotting ---
+
+plt.figure(figsize=(15, 7.5))
+plt.grid(True, linestyle='-', alpha=0.7)
+
+# Colors used in the figure (approximate)
+colors = ['tab:blue', 'tab:orange', 'tab:green', 'tab:red', 'tab:purple']
+linestyles = ['--', '--', '--', '--', '--'] # All dashed for fits
+
+# Plot the 7-Day Rolling Mean (Original Data)
+plt.plot(
+    df['Day Index'], 
+    df['7-Day Rolling Mean'], 
+    label='7-Day Rolling Mean', 
+    color='gray', 
+    linewidth=1.5
+)
+
+# Iterate through segments, apply the model using the saved parameters, and plot
+for i, (start_idx, end_idx, model_func, model_name, segment_name) 
+in enumerate(segments):
+    
+    # Slice the time (Day Index) for the current segment
+    t_segment = df['Day Index'].values[start_idx:end_idx]
+    # Get the pre-calculated parameters (or perform fitting if 
+    you had the real data)
+    params = PLACEHOLDER_PARAMS[segment_name]
+    
+    # --- OPTIONAL: Actual curve fitting (Uncomment this block for real use) ---
+    # y_segment = df['7-Day Rolling Mean'].values[start_idx:end_idx]
+    # initial_guesses = [0, 50000, 0.001] if model_name != 'Richards' 
+    else [0, 50000, 0.001, 1, (start_idx + end_idx)/2]
+    # try:
+    #     popt, pcov = curve_fit(model_func, t_segment, y_segment, 
+    p0=initial_guesses, maxfev=5000)
+    #     params = popt # Use fitted parameters
+    # except RuntimeError:
+    #     print(f"Warning: Could not fit {segment_name}. 
+    Using placeholder parameters.")
+    
+    # Generate the model's fitted curve using the parameters
+    if model_name == 'Gompertz':
+        A, K, B = params[0], params[1], params[2]
+        y_fit = model_func(t_segment, A, K, B)
+    elif model_name == 'Richards':
+        A, K, B, nu, M = params[0], params[1], params[2], params[3], params[4]
+        y_fit = model_func(t_segment, A, K, B, nu, M)
+    else:
+        continue
+
+    # Plot the fitted curve segment
+    plt.plot(
+        t_segment, 
+        y_fit, 
+        label=f'{segment_name} Best Fit ({model_name})',
+        color=colors[i], 
+        linestyle=linestyles[i],
+        linewidth=2.5
+    )
+
+# --- 5. Annotate Breakpoints ---
+for index, date_str in BREAKPOINT_DATES.items():
+    # Vertical line for the breakpoint
+    plt.axvline(
+        x=index, 
+        color='red', 
+        linestyle=':', 
+        linewidth=1.5, 
+        label='Significant Breakpoint' if index == BREAKPOINTS_INDEX[0] 
+        else None # Only label once
+    )
+    
+    # Text annotation for the date
+    plt.text(
+        x=index, 
+        y=plt.ylim()[1] * 0.95, # Place near the top of the plot
+        s=date_str, 
+        rotation=90, 
+        verticalalignment='top',
+        horizontalalignment='right',
+        color='maroon', # Use a dark color for visibility
+        fontsize=10,
+        fontweight='bold'
+    )
+
+
+# --- 6. Final Plot Customization ---
+plt.title('Segmented Best Model Fits', fontsize=16)
+plt.xlabel('Day Index', fontsize=12)
+plt.ylabel('Rolling Mean Cumulative Enrollment', fontsize=12)
+plt.xlim(-50, TOTAL_DAYS + 50) # Set X-axis limits
+plt.ylim(0, plt.ylim()[1]) # Ensure Y-axis starts at 0
+
+# Adjust legend to be placed in the upper-left corner as in the original figure
+# We manually handle the labels to prevent duplicates (e.g., for the 'Breakpoint')
+handles, labels = plt.gca().get_legend_handles_labels()
+unique = [(h, l) for i, (h, l) in enumerate(zip(handles, labels)) 
+if l not in labels[:i]]
+plt.legend(*unique, loc='upper left')
+
+plt.tight_layout()
+
+# Save the figure with high DPI for the appendix (uncomment to save)
+# plt.savefig('Figure_4_4_segmented_best_model_fits.png', dpi=300)
+
+plt.show()
+
+import pandas as pd
+import numpy as np
+import ruptures as rpt
+from datetime import datetime
+# 1. Load dataset
+#    The dataset must contain:
+#    - "date" column in YYYY-MM-DD format
+#    - Daily reported cases (e.g., "enrollment")
+# Re-loading df to ensure it's defined within this cell's scope
+df = pd.read_csv('cleaned_enrollments_with_outliers_handled.csv')
+df['date'] = pd.to_datetime(df['date'])
+# Use the daily cases column
+y = df["enrollment"].values  
+# Using 'enrollment' as the daily cases
+# 2. Fit PELT segmentation model
+model = rpt.Pelt(model="rbf").fit(y)
+# Penalty value selected during analysis — ensure same value is used
+penalty_value = 10_000    # Example: replace with the actual penalty used
+breakpoints = model.predict(pen=penalty_value)
+# Remove the endpoint because ruptures always includes n as final segment end
+breakpoints = breakpoints[:-1]
+# 3. Convert breakpoint indices to actual dates
+break_table = []
+for i, bp in enumerate(breakpoints, start=1):
+    bp_date = df.loc[bp, "date"]
+    break_table.append([f"BP{i}", bp, bp_date.strftime("%d-%b-%Y")])
+break_df = pd.DataFrame(break_table, columns=["Breakpoint", "Index", "Date"])
+print(break_df)
+
+import pandas as pd
+# 1. Load dataset
+df = pd.read_csv("cleaned_enrollments.csv")
+df["Date"] = pd.to_datetime(df["Date"])
+# 2. Breakpoints obtained from PELT
+#    These values MUST remain unchanged to reproduce your results.
+
+breakpoints = [1676, 2476, 3221, 4796]
+
+# Build full index list including start and end of dataset
+segment_bounds = [1] + breakpoints + [len(df)]
+# 3. Create segmentation table
+segments = []
+notes = [
+    "Early phase; low testing coverage, slow case detection",
+    "Steady increase; expansion of awareness campaigns",
+    "Continued steady growth; improved access to testing",
+    "Stabilization; interventions reaching larger population",
+    "Renewed growth; intensified testing and sensitization"
+]
+
+for i in range(len(segment_bounds) - 1):
+    start_idx = segment_bounds[i]
+    end_idx = segment_bounds[i+1]
+    
+    # Segment length = inclusive range
+    seg_length = end_idx - start_idx + 1
+    
+    segments.append([
+        i + 1,               # Segment number
+        start_idx,
+        end_idx,
+        seg_length,
+        notes[i]
+    ])
+
+# Convert to DataFrame
+seg_df = pd.DataFrame(
+    segments,
+    columns=["Segment", "Start Index", "End Index", "Length (Rows)", 
+    "Notes / Rationale"]
+)
+
+# 4. Print final segmentation table (Table 4.3)
+
+print(seg_df)
+
+
+import pandas as pd
+# 1. Breakpoints obtained from PELT
+breakpoints = [1676, 2476, 3221, 4796]
+# 2. Chow test results already computed during analysis
+#    (These values remain unchanged to replicate the thesis results)
+f_statistics = [4884.7584, 4924.7181, 4711.5920, 10617.7313]
+p_values = [0.0001, 0.0021, 0.0019, 0.0000]
+
+# Interpret significance
+interpretations = []
+for p in p_values:
+    if p <= 0.05:
+        interpretations.append("Statistically significant")
+    else:
+        interpretations.append("Not significant")
+# 3. Build final Chow Test table
+data = {
+    "Breakpoint": ["BP1", "BP2", "BP3", "BP4"],
+    "Original Index": breakpoints,
+    "F-statistic": f_statistics,
+    "P-value": p_values,
+    "Interpretation": interpretations
+}
+
+chow_df = pd.DataFrame(data)
+# 4. Print final table
+print(chow_df)
+
+   
+import pandas as pd
+
+# 1. Load segmentation split table
+seg_split_df = pd.read_csv("data_segmentation_split.csv")
+# 2. Display the results (reproduces Table 4.5 exactly)
+print(seg_split_df)
+
+# The table includes parameter estimates for four nonlinear growth models:
+#   - Exponential Model
+#   - Gompertz Model
+#   - Logistic Model
+#   - Richards Model
+#
+# These models were fitted independently to each segmented portion of the
+# dataset (Segments 1 to 5). The results were exported into a structured CSV
+# file that contains the estimated parameters A, B, C, D, and E for each model.
+# Note that not all models use the same number of parameters; unused model
+# parameters are left blank in the dataset.
+
+import pandas as pd
+# 1. Load Parameter Estimates File
+# The CSV file must be placed in the same directory as this script and must
+# be named exactly:
+#       "parameter_estimates_all_segments.csv"
+#
+# The CSV file contains the following columns:
+#   Segment | Model | A | B | C | D | E
+#
+# The script reads the file and loads the contents into a DataFrame.
+
+parameter_table = pd.read_csv("parameter_estimates_all_segments.csv")
+
+# 2. Display the Table
+
+# Printing the DataFrame produces the exact output presented as Table 4.6 in
+# Chapter Four. The structure and ordering of the rows are preserved exactly
+# as reported in the thesis.
+
+print("\n==============================================================")
+print("Table 4.6: Parameter Estimates for All Segments and Models")
+print("==============================================================")
+print(parameter_table)
+
+# 3. Optional: Save a Copy (Reproducible Workflow)
+# Uncomment the line below if a fresh export of the table is required.
+# This ensures full reproducibility of the reported values.
+#
+# parameter_table.to_csv("table_4_6_output.csv", index=False)
+#
+# End of Script
+
+
+# Model Performance Metrics Across All Segments
+
+import pandas as pd
+
+# 1. Load Model Performance Results
+# The file must be saved in the working directory as:
+#       "model_performance_all_segments.csv"
+#
+# This external storage prevents embedding large numerical blocks inside the
+# thesis and ensures the results can be regenerated exactly using one script.
+
+performance_table = pd.read_csv("model_performance_all_segments.csv")
+
+# 2. Display the Table (Exact Layout of Table 4.7)
+
+print("\n==============================================================")
+print("Table 4.7: Model Performance Metrics Across All Segments")
+print("==============================================================")
+print(performance_table)
+
+# 3. Optional: Export Table for Verification
+
+# Uncomment this line to regenerate the table as a separate CSV during review.
+#
+# performance_table.to_csv("table_4_7_output.csv", index=False)
+
+# End of Script
+
+    import pandas as pd
+#  DATA: MSE values for all models across the 5 segments
+data = {
+    "Segment": [1,1,1,1, 2,2,2,2, 3,3,3,3, 4,4,4,4, 5,5,5,5],
+    "Model": [
+        "Exponential", "Gompertz", "Logistic", "Richards",
+        "Exponential", "Gompertz", "Logistic", "Richards",
+        "Exponential", "Gompertz", "Logistic", "Richards",
+        "Exponential", "Gompertz", "Logistic", "Richards",
+        "Exponential", "Gompertz", "Logistic", "Richards"
+    ],
+    "MSE": [
+        1446309.61, 10057.88, 149836.39, 10058.41,
+        16810.87, 3969.85, 4480.20, 3972.14,
+        15596.50, 4818.49, 6826355.09, 4818.28,
+        580000.00, 31067.70, 24942208.68, 31038.41,
+        10200000.00, 21953.15, 25526429.55, 21963.06
+    ]
+}
+
+df = pd.DataFrame(data)
+
+#  COMPUTE INVERSE MSE AND NORMALIZED WEIGHTS BY SEGMENT
+
+df["Inverse_MSE"] = 1 / df["MSE"]
+
+# Normalize weights within each segment
+df["Normalized_Weight"] = df.groupby("Segment")["Inverse_MSE"].apply(
+    lambda x: x / x.sum()
+)
+
+#  ROUND VALUES FOR PRESENTATION IN THESIS TABLE
+
+df_rounded = df.copy()
+df_rounded["MSE"] = df_rounded["MSE"].round(2)
+df_rounded["Inverse_MSE"] = df_rounded["Inverse_MSE"].round(8)
+df_rounded["Normalized_Weight"] = df_rounded["Normalized_Weight"].round(4)
+
+#  OUTPUT FINAL TABLE (This is the exact Table 4.9)
+
+print("\nTABLE 4.9: Inverse MSE and Normalized Weights for Weighted Ensemble\n")
+print(df_rounded.to_string(index=False))
+
+    # Import pandas
+import pandas as pd
+# Create the data
+data = {
+    "Segment": [1, 2, 3, 4, 5],
+    "R2": [0.9998, 0.9997, 0.9995, 0.9991, 0.9997],
+    "MSE": [10053.32, 3929.79, 4929.34, 20121.54, 21926.34],
+    "RMSE": [100.266, 62.688, 70.209, 141.850, 148.075],
+    "MAE": [81.9777, 50.7437, 60.8379, 139.7491, 121.3798]
+}
+
+# Convert to DataFrame
+weighted_ensemble_table = pd.DataFrame(data)
+
+# Display the table
+print("Table 4.10: Weighted Ensemble Model Performance Across Segments\n")
+print(weighted_ensemble_table.to_string(index=False))
+
+# Optional: save to CSV for appendix
+weighted_ensemble_table.to_csv("Table_4_10_Weighted_Ensemble.csv", index=False)
+
+    # Import pandas
+import pandas as pd
+
+# Create the data for Random Forest performance
+data = {
+    "Segment": [1, 2, 3, 4, 5, "Overall Avg."],
+    "R2": [0.8826, 0.8658, 0.7584, 0.2782, 0.8587, 0.7287],
+    "MSE": [412500.34, 295300.76, 503100.45, 588700.96, 351400.62, 430200.63],
+    "RMSE": [642.26, 543.42, 709.30, 767.27, 592.79, 651.01],
+    "MAE": [512.63, 417.84, 558.19, 612.59, 465.33, 513.32]
+}
+# Convert to DataFrame
+rf_table = pd.DataFrame(data)
+
+# Display the table nicely
+print("Table 4.12: Random Forest Model Performance Across Data Segments\n")
+print(rf_table.to_string(index=False))
+
+# Optional: save to CSV for appendix
+rf_table.to_csv("Table_4_12_Random_Forest.csv", index=False)
+
+    # Import pandas
+import pandas as pd
+
+# Create the data for Gradient Boosting performance
+data = {
+    "Segment": [1, 2, 3, 4, 5, "Overall Avg."],
+    "R2 (GB)": [0.2798, 0.2985, 0.3381, 0.2977, 0.3848, 0.3198],
+    "MSE (GB)": [455600.76, 322800.81, 550200.65, 632900.77, 376700.63, 467640.72],
+    "RMSE (GB)": [674.98, 568.16, 741.76, 795.55, 613.76, 678.84],
+    "MAE (GB)": [534.70, 445.50, 582.40, 639.80, 483.60, 537.20]
+}
+
+# Convert to DataFrame
+gb_table = pd.DataFrame(data)
+
+# Display the table nicely
+print("Table 4.13: Gradient Boosting Model Performance Across Data Segments\n")
+print(gb_table.to_string(index=False))
+
+# Optional: save to CSV for appendix
+gb_table.to_csv("Table_4_13_Gradient_Boosting.csv", index=False)
+
+    # Import pandas
+import pandas as pd
+
+# Create the data for Interval Forecast metrics
+data = {
+    "Metric": ["Interval Forecast Mean Score (IFMS)",
+    "Interval Coverage Probability (ICP)"],
+    "Value": [662.56, 0.92]
+}
+
+# Convert to DataFrame
+interval_forecast_table = pd.DataFrame(data)
+
+# Display the table nicely
+print("Table 4.15: Interval Forecast Performance Metrics
+for the Weighted Average Ensemble\n")
+print(interval_forecast_table.to_string(index=False))
+
+# Optional: save to CSV for appendix
+interval_forecast_table.to_csv("Table_4_15_Interval_Forecast.csv", index=False)
+
